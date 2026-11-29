@@ -437,6 +437,10 @@ kbd {
   gap: 8px;
   margin: 0 0 14px;
 }
+/* Exactly four stats read better as a 2×2 than 3 + an orphan. */
+.stats:has(> div:nth-child(4):last-child) {
+  grid-template-columns: repeat(2, 1fr);
+}
 .stats > div {
   display: flex;
   flex-direction: column-reverse;
@@ -650,4 +654,771 @@ kbd {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Arrival cutscenes ---------- */
+@property --iris {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+/* Hide the HUD and world tags while a cutscene plays. */
+html[data-cutscene] :is(.topbar, .tourbar, .minimap, .keys, .prompt, .tag-anchor, .panel) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.cut {
+  --bar: clamp(44px, calc((100vh - 100vw / 2.39) / 2), 15vh);
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+}
+.cut__grade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(8, 5, 25, 0.55) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tint) 18%, transparent), transparent 60%);
+  mix-blend-mode: multiply;
+}
+.cut__grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.13;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: cut-grain 0.5s steps(6) infinite;
+  pointer-events: none;
+}
+.cut__speed {
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.55) 0deg 0.6deg, transparent 0.6deg 7deg);
+  mask-image: radial-gradient(circle, transparent 28%, #000 70%);
+  -webkit-mask-image: radial-gradient(circle, transparent 28%, #000 70%);
+  opacity: 0;
+}
+.cut__flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+.cut__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--bar);
+  background: #0b0820;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cut__bar--top {
+  top: 0;
+  justify-content: flex-end;
+  padding: 0 20px;
+  animation: cut-bar-top 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cut__bar--bottom {
+  bottom: 0;
+  animation: cut-bar-bottom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cut__skip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  font: 600 13px/1 var(--sans);
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cut__skip kbd {
+  margin-left: 6px;
+}
+.cut__line {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  width: min(760px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  text-align: center;
+  font: 600 clamp(15px, 2.1vw, 20px) / 1.35 var(--sans);
+  color: #fff;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 12px rgba(0, 0, 0, 0.8);
+}
+.cut__title {
+  position: absolute;
+  left: clamp(16px, 7vw, 96px);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: calc(100vw - 32px);
+  padding: 18px 26px 20px 22px;
+  border-left: 6px solid var(--tint);
+  background: linear-gradient(90deg, rgba(11, 8, 32, 0.88), rgba(11, 8, 32, 0));
+  transform-origin: left center;
+}
+.cut__stop {
+  font: 400 12px var(--mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tint);
+}
+.cut__name {
+  font: 700 clamp(34px, 6.4vw, 76px) / 0.95 var(--sans);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 4px 4px 0 color-mix(in srgb, var(--tint) 70%, #000);
+}
+.cut__kicker {
+  font: 500 14px var(--sans);
+  color: var(--ink-2);
+}
+.cut__iris {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 52%, transparent var(--iris), #0b0820 calc(var(--iris) + 1px));
+  animation: cut-iris var(--cut-d) linear both;
+}
+
+/* Standoff: horizontal wind streaks, a red-ink tension vignette on the eye close-up, a slash on the raise. */
+.cut__wind {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    176deg,
+    transparent 0 46px,
+    rgba(255, 255, 255, 0.22) 46px 47px,
+    transparent 47px 90px
+  );
+  background-size: 200% 100%;
+  mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000);
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000);
+  opacity: 0;
+}
+.cut__tension {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 38%, rgba(120, 8, 24, 0.55) 100%);
+  opacity: 0;
+}
+@keyframes cut-wind {
+  0% {
+    opacity: 0;
+    background-position: 0 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -1400px 0;
+  }
+}
+@keyframes cut-tension {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes cut-iris {
+  0% {
+    --iris: 0px;
+  }
+  8.1% {
+    --iris: 150vmax;
+  }
+  92.6% {
+    --iris: 150vmax;
+  }
+  100% {
+    --iris: 0px;
+  }
+}
+@keyframes cut-grain {
+  to {
+    transform: translate(-12%, 9%);
+  }
+}
+@keyframes cut-bar-top {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes cut-bar-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes cut-speed {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(4deg) scale(1.08);
+  }
+}
+/* Starts at 0 so the flash stays invisible while it waits for its cut (fill-mode: both). */
+@keyframes cut-flash {
+  0% {
+    opacity: 0;
+  }
+  1% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The title card slams in, holds, then slides away (stepped, like animation on twos). */
+@keyframes cut-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.35) skewX(-10deg);
+  }
+  7% {
+    opacity: 1;
+    transform: scale(0.97) skewX(-4deg);
+  }
+  12% {
+    transform: scale(1) skewX(-4deg);
+  }
+  86% {
+    opacity: 1;
+    transform: translateX(0) skewX(-4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-40px) skewX(-4deg);
+  }
+}
+@keyframes cut-line {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  10%,
+  90% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+
+.panel__replay {
+  align-self: flex-start;
+  margin: -6px 0 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 12px var(--sans);
+  cursor: pointer;
+}
+.panel__replay:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Fight beats ---------- */
+html[data-shake] .world {
+  animation: cut-shake 0.36s steps(8) both;
+}
+.cut__flash--big {
+  background: radial-gradient(circle, #fff, color-mix(in srgb, var(--tint) 60%, #fff) 60%, transparent);
+}
+.cut__tag {
+  font: 400 11px var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+/* Villain name card: red, from the right, like a boss intro. */
+.cut__villain {
+  position: absolute;
+  right: clamp(16px, 6vw, 80px);
+  top: calc(var(--bar) + 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 14px 20px 16px 26px;
+  border-right: 6px solid #ff2d4a;
+  background: linear-gradient(270deg, rgba(40, 4, 14, 0.9), rgba(40, 4, 14, 0));
+  text-align: right;
+}
+.cut__villain .cut__tag {
+  color: #ff6b81;
+}
+.cut__villain strong {
+  font: 700 clamp(28px, 5vw, 58px) / 0.95 var(--sans);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 4px 4px 0 #7a0a1e;
+}
+.cut__villain span:last-child {
+  font: 500 14px var(--sans);
+  color: #ffc2cc;
+}
+.cut__line--villain {
+  color: #ffd3da;
+}
+.cut__speaker {
+  color: #ff6b81;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* Special move: a slanted callout bottom-left. */
+.cut__move {
+  position: absolute;
+  left: clamp(16px, 5vw, 64px);
+  bottom: calc(var(--bar) + 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 18px;
+  background: var(--tint);
+  color: #0b0820;
+  transform: skewX(-12deg);
+  box-shadow: 6px 6px 0 #0b0820;
+}
+.cut__move strong {
+  font: 700 clamp(20px, 3vw, 34px) / 1 var(--sans);
+  text-transform: uppercase;
+}
+/* Ultimate: the whole frame, huge, stepped like animation on twos. */
+.cut__ult {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--bar) + 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px 14px;
+  background: linear-gradient(90deg, transparent, rgba(11, 8, 32, 0.85) 20%, rgba(11, 8, 32, 0.85) 80%, transparent);
+  text-align: center;
+  pointer-events: none;
+}
+.cut__ult span {
+  font: 400 13px var(--mono);
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--tint);
+}
+.cut__ult strong {
+  font: 700 clamp(30px, 6vw, 80px) / 0.95 var(--sans);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #fff;
+  -webkit-text-stroke: 2px var(--tint);
+  text-shadow:
+    0 0 24px var(--tint),
+    6px 6px 0 #0b0820;
+}
+.cut__stamp {
+  position: absolute;
+  right: clamp(16px, 10vw, 140px);
+  top: 42%;
+  margin: 0;
+  padding: 6px 18px;
+  border: 4px solid #ff2d4a;
+  color: #ff2d4a;
+  font: 700 clamp(26px, 4vw, 46px) / 1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  rotate: -12deg;
+  background: rgba(11, 8, 32, 0.55);
+}
+.cut__next {
+  position: absolute;
+  right: 24px;
+  bottom: calc(var(--bar) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+.cut__next .cut__tag {
+  color: var(--tint);
+}
+.cut__next strong {
+  font: 700 clamp(16px, 2.2vw, 24px) / 1.1 var(--sans);
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes cut-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-8px, 5px);
+  }
+  40% {
+    transform: translate(7px, -6px);
+  }
+  60% {
+    transform: translate(-5px, -3px);
+  }
+  80% {
+    transform: translate(4px, 4px);
+  }
+}
+@keyframes cut-villain {
+  0% {
+    opacity: 0;
+    transform: translateX(60px) skewX(8deg);
+  }
+  8% {
+    opacity: 1;
+    transform: translateX(-6px) skewX(4deg);
+  }
+  14%,
+  86% {
+    opacity: 1;
+    transform: translateX(0) skewX(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(40px) skewX(4deg);
+  }
+}
+@keyframes cut-move {
+  0% {
+    opacity: 0;
+    transform: translateX(-80px) skewX(-12deg);
+  }
+  10%,
+  85% {
+    opacity: 1;
+    transform: translateX(0) skewX(-12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-30px) skewX(-12deg);
+  }
+}
+@keyframes cut-ult {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  10%,
+  84% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes cut-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  18%,
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes cut-next {
+  0% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  12%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Rickshaw radio (GTA-style) ---------- */
+.radio-hud__chip {
+  position: fixed;
+  left: 24px;
+  bottom: 76px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  color: var(--ink);
+  font: 600 13px var(--sans);
+  cursor: pointer;
+}
+.radio-hud__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.radio-hud__chip.is-on .radio-hud__dot {
+  background: linear-gradient(135deg, var(--a), var(--b));
+  box-shadow: 0 0 10px var(--a);
+  animation: radio-pulse 0.9s ease-in-out infinite alternate;
+}
+.radio-hud__toasts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+}
+/* Station name: big, italic-skewed, sunset gradient, slams in then fades (GTA-style). */
+.radio-hud__station {
+  position: absolute;
+  left: 50%;
+  top: 84px;
+  margin: 0;
+  transform: translateX(-50%) skewX(-10deg);
+  font: 700 clamp(26px, 4vw, 46px) / 1 var(--sans);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: linear-gradient(90deg, #ff3d8b, #ff9a3d 55%, #ffd23d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 61, 139, 0.55)) drop-shadow(0 3px 0 #120f2e);
+  animation: radio-toast 2.8s ease-out both;
+}
+.radio-hud__now {
+  position: absolute;
+  right: 24px;
+  bottom: 210px;
+  margin: 0;
+  padding: 6px 12px;
+  border-left: 3px solid #ff3d8b;
+  background: rgba(14, 11, 36, 0.8);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+  animation: radio-now 5s ease-out both;
+}
+.wheel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(14, 11, 36, 0.35), rgba(14, 11, 36, 0.82));
+  backdrop-filter: blur(3px) saturate(0.7);
+  -webkit-backdrop-filter: blur(3px) saturate(0.7);
+  animation: wheel-in 0.18s ease-out both;
+}
+.wheel {
+  --r: min(190px, 34vmin);
+  position: relative;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border-radius: 50%;
+  outline: none;
+  background: radial-gradient(
+    circle,
+    rgba(14, 11, 36, 0.2) 40%,
+    rgba(14, 11, 36, 0.65) 41%,
+    rgba(14, 11, 36, 0.65) 72%,
+    transparent 73%
+  );
+}
+.wheel__slot {
+  --size: min(78px, 15vmin);
+  position: absolute;
+  left: calc(50% + var(--x) * 0.78);
+  top: calc(50% + var(--y) * 0.78);
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, var(--a), var(--b));
+  color: #fff;
+  font: 700 clamp(13px, 2.6vmin, 18px) / 1 var(--sans);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    filter 0.12s;
+  filter: saturate(0.6) brightness(0.8);
+}
+.wheel__slot.is-picked {
+  transform: scale(1.22);
+  filter: none;
+  border-color: #fff;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.15),
+    0 0 26px var(--a);
+}
+.wheel__centre {
+  position: absolute;
+  inset: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  pointer-events: none;
+}
+.wheel__centre strong {
+  font: 700 clamp(15px, 2.4vmin, 20px) / 1.1 var(--sans);
+  text-transform: uppercase;
+  color: #fff;
+}
+.wheel__centre span {
+  font: 400 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ff9a3d;
+}
+.wheel__centre em {
+  font: 500 11px var(--sans);
+  font-style: normal;
+  color: var(--ink-3);
+}
+.wheel__hint {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+@keyframes radio-pulse {
+  to {
+    transform: scale(1.35);
+  }
+}
+@keyframes radio-toast {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) skewX(-10deg) scale(1.3);
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(-50%) skewX(-10deg) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) skewX(-10deg) translateY(-8px);
+  }
+}
+@keyframes radio-now {
+  0% {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  8%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes wheel-in {
+  from {
+    opacity: 0;
+  }
+}
+html[data-cutscene] :is(.radio-hud__chip, .radio-hud__toasts) {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 899px) {
+  .radio-hud__chip {
+    left: 16px;
+    top: 72px;
+    bottom: auto;
+  }
+  .radio-hud__station {
+    top: 120px;
+  }
+  .radio-hud__now {
+    right: 16px;
+    top: 200px;
+    bottom: auto;
+  }
+  .wheel__hint {
+    white-space: normal;
+    width: calc(100vw - 32px);
+    text-align: center;
+  }
+}
+
+/* ---------- Coming soon (dockyard) ---------- */
+.tag--soon {
+  border-style: dashed;
+  border-color: var(--lime);
+  cursor: default;
+  color: var(--lime);
+}
+.minimap__soon {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px dashed var(--lime);
+  background: var(--night);
+  color: var(--lime);
+  font: 700 10px/1 var(--mono);
 }

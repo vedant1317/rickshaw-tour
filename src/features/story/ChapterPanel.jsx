@@ -19,7 +19,7 @@ export default function ChapterPanel() {
 
   if (idx < 0) return null
   const chapter = CHAPTERS[idx]
-  const { close, goTo, startRoam } = useStore.getState()
+  const { close, goTo, startRoam, replayCutscene } = useStore.getState()
   const last = idx === CHAPTERS.length - 1
 
   return (
@@ -30,6 +30,9 @@ export default function ChapterPanel() {
       <p className="panel__stop">
         Stop {String(idx + 1).padStart(2, '0')} · {chapter.landmark}
       </p>
+      <button type="button" className="panel__replay" onClick={() => replayCutscene(chapter.id)}>
+        ▶ Replay cutscene
+      </button>
       <ChapterBody chapter={chapter} headingId={`panel-${chapter.id}`} headingRef={heading} />
       <div className="panel__nav">
         {idx > 0 && (

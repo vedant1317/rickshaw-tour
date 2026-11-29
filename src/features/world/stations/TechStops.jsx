@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { NEON_LIME } from '../Island.jsx'
+import { Laptop, Phone } from '../props/Gadgets.jsx'
 
 const CYAN = new THREE.Color(0.4, 2.2, 3)
 const RED = new THREE.Color(4, 0.4, 0.3)
@@ -59,6 +60,9 @@ export function Citadel() {
         <ringGeometry args={[4.6, 4.8, 64]} />
         <meshBasicMaterial color={CYAN} toneMapped={false} />
       </mesh>
+      {/* the audit pipeline, running */}
+      <Laptop position={[1.7, 0, 3]} rotation-y={-0.25} scale={1.15} screen="terminal" />
+      <Phone position={[3.2, 0, 2.4]} rotation={[-0.2, -0.5, 0]} scale={0.8} glow="#d4ff3a" />
     </group>
   )
 }
@@ -116,6 +120,7 @@ export function NeuralTower() {
         </bufferGeometry>
         <lineBasicMaterial color={[0.8, 1.2, 0.3]} transparent opacity={0.55} toneMapped={false} />
       </lineSegments>
+      <Laptop position={[-1.7, 0.8, 1.7]} rotation-y={0.5} scale={0.8} />
     </group>
   )
 }

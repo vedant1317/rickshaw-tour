@@ -71,7 +71,7 @@ const STATION_META = {
   pitlane: { side: 'in', r: 7 },
   toolbox: { side: 'in', r: 7 },
   afterhours: { side: 'in', r: 6.5 },
-  contact: { side: 'in', r: 3.5 },
+  contact: { side: 'in', r: 5 },
 }
 
 export const STATIONS = CHAPTERS.map((ch, i) => {
@@ -95,6 +95,24 @@ export const START = (() => {
   return { u, position: roadCurve.getPointAt(u), heading: Math.atan2(t.x, t.z) }
 })()
 
+// Hobby corners that sit between stops (not chapters, just scenery): halfway between stop `after`
+// and the next one, `inset` units off the road on the given side.
+function spotBetween(after, side, inset, radius) {
+  const angle = Math.PI / 2 + ((after + 0.5) / CHAPTERS.length) * Math.PI * 2
+  const u = nearestRoadU(polar(angle, roadRadius(angle)))
+  const onRoad = roadCurve.getPointAt(u)
+  const position = onRoad.clone().addScaledVector(roadNormal(u), side === 'in' ? -inset : inset)
+  const toRoad = onRoad.clone().sub(position)
+  return { position, rotationY: Math.atan2(toRoad.x, toRoad.z), radius }
+}
+
+export const HOBBY_SPOTS = {
+  gym: spotBetween(0, 'out', 12, 5.5), // open-air beach gym
+  cyberCafe: spotBetween(9, 'out', 12, 4.5), // gaming den by the sea
+  ramen: spotBetween(2, 'in', 24, 4.5), // ramen stall under the sakura trees
+  dock: spotBetween(4, 'out', 13, 5), // dockyard on the sunset coast: the next chapter's ship
+}
+
 /** Keep a point on the island and outside landmark/hill colliders. Mutates and returns `pos`. */
 export function resolveCollisions(pos, playerR = 1.4) {
   const maxR = ISLAND_R + 2.5
@@ -103,7 +121,10 @@ export function resolveCollisions(pos, playerR = 1.4) {
     pos.x *= maxR / d
     pos.z *= maxR / d
   }
-  const circles = [{ x: 0, z: 0, r: 15 }, ...STATIONS.map((s) => ({ x: s.position.x, z: s.position.z, r: s.radius }))]
+  const circles = [
+    { x: 0, z: 0, r: 15 },
+    ...[...STATIONS, ...Object.values(HOBBY_SPOTS)].map((s) => ({ x: s.position.x, z: s.position.z, r: s.radius })),
+  ]
   for (const c of circles) {
     const dx = pos.x - c.x
     const dz = pos.z - c.z

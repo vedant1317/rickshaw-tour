@@ -25,6 +25,8 @@ Deploys to Vercel as a plain Vite app (framework preset "Vite", output `dist/`).
 | `→` / `Space`, `←` | next / previous stop in the story tour |
 | `Esc` | close the panel or list |
 | `H` | horn |
+| `Q` (hold) | radio station wheel |
+| `R` | radio on/off |
 | click / tap ground | drive there |
 | minimap numbers, floating tags, landmarks | drive to that stop |
 
@@ -54,6 +56,31 @@ src/
   is about 200 kB gzipped of JS and loads in one go. Palms, lamps and the skyline are instanced.
 - **Story tour** moves the rickshaw along a closed Catmull-Rom road curve to each stop's nearest point,
   then opens that chapter and reframes the camera on the landmark.
+- **Story fights (arrival cutscenes):** an 11-part storyline. THE DEADLINE, a clock-faced tyrant, has kept
+  Mumbai awake, and a henchman guards each chapter (Snooze, The Backlog, Imposter, Lag Beast, Rogue Root, Spam
+  Swarm, Fog of Doubt, p99 Spike, Dependency Hell, Burnout), with The Deadline as the final boss at the last stop.
+  The first time you reach a stop an ~11 s fight plays: the protagonist's line, the villain rises with a name
+  card and taunt, an eye-close-up stare, a **special move** (dash and football strike), an **ultimate** (front
+  flip into a glowing sword slam that shatters the villain into voxels), a DEFEATED stamp, then a
+  **cliffhanger** as the camera pans to the next stop ("To be continued… Next ▸"). Screen shake and synthesized
+  hits/whooshes (when sound is on). The protagonist (straw hat, web-lined red mask, football jersey, grey
+  sweatpants, white wired earphones, football and cleaver sword) is voxel-built with Minecraft/Roblox
+  proportions and pixel-art textures, no logos. Story text and timing: [`src/features/story/cutscenes.js`](src/features/story/cutscenes.js);
+  choreography (pure, tested): `src/lib/choreography.js`; camera (pure, tested): `src/lib/cutsceneCamera.js`;
+  models: `src/features/world/hero/`. `Esc`/`Enter`/`Space` or Skip skips, the panel has "Replay cutscene",
+  and visitors with reduced motion go straight to the panel.
+- **Rickshaw radio (GTA-style):** hold `Q` (or click the radio chip) for the station wheel; the world slows
+  down while it's open. Aim with the mouse or arrows, release `Q`/click/`Enter` to tune; `R` toggles the radio.
+  Tuning plays static, flashes the station name and shows the now-playing track. Six original stations are
+  synthesized live with Web Audio (Vice Mumbai 88.8, Highway Dhol FM, Cutting Chai AM, Local Train Lo-Fi,
+  Mehfil 96, Dharavi Underground); no song files ship with the site. To add your own music, put audio files
+  in `public/radio/` and list them in `public/radio/playlist.json` (e.g. `["song1.mp3", "song2.mp3"]`): a
+  "Your Mixtape" station appears on the wheel. The **Sound** button is the master switch: turning it off
+  silences everything including the radio; turning the radio on switches sound on.
+  Stations: [`src/lib/radio.js`](src/lib/radio.js).
+- **Dockyard:** on the sunset coast between stops 5 and 6, a jetty, a container crane and the cargo ship
+  MV Next Chapter, smoking and sounding its horn, about to sail. A small "12 · Coming soon" tag fades in
+  over the ship only when you drive close, plus a dashed `?` on the minimap.
 - **Quality tiers:** Low (no shadows/postprocessing, DPR 1), Medium, High (bloom, vignette, SMAA, 2048 shadows).
   "Auto" starts at Medium and lets drei's `PerformanceMonitor` step up or down.
 - **Accessibility:** every action is a real button, the tour is fully keyboard-operable, opening a chapter

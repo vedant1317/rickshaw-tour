@@ -2,6 +2,7 @@
 import { useStore } from '../../lib/store.js'
 import { CHAPTERS, chapterIndex } from '../story/chapters.js'
 import Minimap from './Minimap.jsx'
+import RadioHud from '../radio/RadioHud.jsx'
 
 const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
@@ -58,7 +59,7 @@ function Prompt() {
   if (!nearId || openId || mode === 'tour') return null
   const ch = CHAPTERS[chapterIndex(nearId)]
   return (
-    <button type="button" className="prompt card" onClick={() => useStore.getState().open(nearId)}>
+    <button type="button" className="prompt card" onClick={() => useStore.getState().playOrOpen(nearId)}>
       <kbd>E</kbd> Open <strong>{ch.landmark}</strong>
     </button>
   )
@@ -72,13 +73,14 @@ export default function Hud() {
       <Prompt />
       <TourBar />
       <Minimap />
+      <RadioHud />
       <p className="keys card" aria-hidden="true">
         {coarse ? (
           'Tap the ground to drive there · tap a stop on the map'
         ) : (
           <>
             <kbd>WASD</kbd> drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> open · <kbd>←</kbd>
-            <kbd>→</kbd> tour · <kbd>H</kbd> horn
+            <kbd>→</kbd> tour · <kbd>H</kbd> horn · <kbd>Q</kbd> radio wheel
           </>
         )}
       </p>

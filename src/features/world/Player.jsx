@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import Rickshaw from './Rickshaw.jsx'
+import RadioFX from './RadioFX.jsx'
 import {
   ROAD_LENGTH,
   STATIONS,
@@ -17,10 +18,14 @@ import { runtime } from '../../lib/runtime.js'
 import { useStore } from '../../lib/store.js'
 import { chapterIndex } from '../story/chapters.js'
 import { setEngineSpeed } from '../../lib/audio.js'
+import { cutsceneCamera } from '../../lib/cutsceneCamera.js'
+import { CUT, SCENES } from '../story/cutscenes.js'
 
 const TOUR_SPEED = 22
 const ACCEL = 16
 const LANE = 1.5 // India drives on the left
+const FOV = 36
+const CUT_FOV = 30 // a slightly longer lens for cutscenes
 const tmp = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3() }
 
 const angleDiff = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
@@ -105,9 +110,10 @@ export default function Player() {
   const look = useRef(new THREE.Vector3())
   const lastMode = useRef(null)
   const roll = useRef(0)
+  const cut = useRef({ key: null, start: 0 })
 
   useFrame((state, rawDt) => {
-    const dt = Math.min(rawDt, 0.05)
+    const dt = Math.min(rawDt, 0.05) * runtime.timeScale
     const store = useStore.getState()
     const p = runtime.player
     const cam = state.camera
@@ -118,6 +124,8 @@ export default function Player() {
       cam.position.set(Math.sin(t) * 125, 88, Math.cos(t) * 125)
       look.current.set(0, 0, 0)
       cam.lookAt(look.current)
+    } else if (store.cutscene) {
+      playCutscene(state, cam, look.current, p, store.cutscene, cut.current)
     } else {
       if (lastMode.current !== store.mode && store.mode === 'tour') p.u = nearestRoadU(p.position)
       lastMode.current = store.mode
@@ -145,6 +153,7 @@ export default function Player() {
   return (
     <group ref={vehicle}>
       <Rickshaw ref={parts} scale={1.15} />
+      <RadioFX />
       <spotLight position={[0, 1.6, 1.6]} angle={0.55} penumbra={0.7} distance={26} intensity={60} color="#fff1d6">
         <object3D attach="target" position={[0, 0, 12]} />
       </spotLight>
@@ -152,7 +161,43 @@ export default function Player() {
   )
 }
 
+// Runs the arrival cutscene: the rickshaw parks and the camera plays three shots, stepped at 12 fps
+// like hand-drawn animation ("on twos"). Ends itself after CUT.duration; Skip ends it early.
+function playCutscene(state, cam, look, p, cutscene, clock) {
+  if (clock.key !== cutscene.key) {
+    clock.key = cutscene.key
+    clock.start = state.clock.elapsedTime
+    runtime.keys.clear()
+    runtime.target = null
+    p.speed = 0
+    setEngineSpeed(0)
+  }
+  const t = state.clock.elapsedTime - clock.start
+  runtime.cutT = t
+  if (t >= CUT.duration) {
+    runtime.cutT = -1
+    useStore.getState().endCutscene()
+    return
+  }
+  const onTwos = Math.floor(t * 12) / 12
+  const idx = chapterIndex(cutscene.id)
+  const next = idx < STATIONS.length - 1 ? STATIONS[idx + 1] : null // the final cliffhanger looks at the sign
+  cutsceneCamera(STATIONS[idx], SCENES[cutscene.id], onTwos, cam.position, look, next)
+  cam.lookAt(look)
+  // Portrait screens get a wider lens, otherwise the horizontal view is a sliver.
+  const fov = cam.aspect < 1 ? 52 : CUT_FOV
+  if (cam.fov !== fov) {
+    cam.fov = fov
+    cam.updateProjectionMatrix()
+  }
+}
+
 function followCamera(cam, look, p, store, dt) {
+  runtime.cutT = -1
+  if (Math.abs(cam.fov - FOV) > 0.01) {
+    cam.fov += (FOV - cam.fov) * (1 - Math.exp(-3 * dt))
+    cam.updateProjectionMatrix()
+  }
   const desired = tmp.a
   const target = tmp.b
   const idx = chapterIndex(store.openId)

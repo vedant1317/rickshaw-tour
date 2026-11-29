@@ -33,7 +33,7 @@ export default function Intro() {
       </p>
       <div className="intro__actions">
         <button type="button" className="btn btn--primary" disabled={!ready} onClick={begin(startTour)}>
-          {ready ? 'Start the story tour' : 'Building the city…'}
+          {ready ? 'Start the story tour' : 'Brewing the filter coffee…'}
         </button>
         <button type="button" className="btn" disabled={!ready} onClick={begin(startRoam)}>
           Free drive

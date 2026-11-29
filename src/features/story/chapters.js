@@ -22,7 +22,7 @@ export const CHAPTERS = [
     stats: [
       { value: '9.55', label: 'CGPA' },
       { value: '2', label: 'National hackathon finals' },
-      { value: '1,150+', label: 'Registrations at AfterMath' },
+      { value: '0.931', label: 'ROC-AUC · MolecularGNN (BBBP)' },
       { value: '10', label: 'AI agents in NERVE' },
     ],
     links: [
@@ -87,13 +87,20 @@ export const CHAPTERS = [
     kicker: 'Experience · Jun 2026 – Present',
     title: 'Technical Intern, ARCON',
     summary:
-      'DevOps team, on a cloud security initiative that automates CVE extraction and remediation across AWS services.',
-    bullets: [
-      'Built a boto3-based CloudTrail audit pipeline that ingests management events across UAT and production AWS accounts.',
-      'Classifies IAM and network-security events: root account usage, MFA changes, policy attachments, AdministratorAccess grants and Elastic IP lifecycle.',
-      'Automated prioritized daily security summaries per environment, turning raw CloudTrail logs into review-ready reports mapped to a monitoring-priority matrix.',
+      'DevOps team, on a cloud security initiative that automates CVE extraction and remediation across AWS services. My piece: a security-audit pipeline that reports to the CISO.',
+    stats: [
+      { value: '~300', label: 'S3 buckets audited' },
+      { value: '90', label: 'IAM users audited' },
+      { value: '20+', label: 'AWS regions · 2 accounts' },
+      { value: '18,250', label: 'CloudTrail event names catalogued' },
     ],
-    tags: ['AWS', 'boto3', 'CloudTrail', 'IAM', 'Python'],
+    bullets: [
+      'Built a Python/boto3 security-audit pipeline covering 2 AWS accounts (UAT and production) across 20+ regions and 7 domains: IAM, CloudTrail, network, S3, EC2, Elastic IP and compliance.',
+      'Engineered snapshot-diff auditing of ~300 S3 buckets and 90 IAM users, classifying IAM and network-security events: root usage, MFA changes, AdministratorAccess grants and Elastic IP lifecycle.',
+      'Automated prioritized, review-ready findings reports per environment, mapped to a monitoring-priority matrix.',
+      'Catalogued 18,250 CloudTrail event names across 424 AWS services.',
+    ],
+    tags: ['Python', 'boto3', 'AWS', 'CloudTrail', 'IAM', 'S3', 'EC2'],
   },
   {
     id: 'nerve',
@@ -102,11 +109,14 @@ export const CHAPTERS = [
     title: 'NERVE',
     summary:
       'An agentic AI sales platform that automates lead enrichment, intent scoring, outreach strategy, content generation and follow-ups.',
-    stats: [{ value: '10', label: 'Orchestrated agents' }],
+    stats: [
+      { value: '10', label: 'Orchestrated agents' },
+      { value: '5', label: 'Pipeline stages automated' },
+    ],
     bullets: [
-      'A 10-agent TypeScript backend built on Mastra + Groq.',
-      'Real-time React dashboard: SSE streaming, pipeline visualization and campaign tracking.',
-      'An AI schedule assistant for follow-ups.',
+      'Built a 10-agent TypeScript backend (Mastra, Hono) automating 5 pipeline stages: lead enrichment, intent scoring, outreach, content generation and follow-ups.',
+      'Real-time React dashboard with SSE streaming, pipeline visualization and campaign tracking.',
+      'An evaluation harness (golden-dataset regression, grounding checks, LLM-as-judge) that catches malformed outreach before it is sent.',
     ],
     tags: ['Groq Llama 3.3', 'Mastra', 'Hono', 'MongoDB', 'React', 'SSE'],
     links: [{ label: 'GitHub', href: LINKS.github }],
@@ -133,12 +143,17 @@ export const CHAPTERS = [
     title: 'PitLane',
     summary:
       'Database benchmarking for evidence-driven selection across PostgreSQL, MongoDB and DynamoDB Local. The three cars on the track are the three databases.',
-    bullets: [
-      'Concurrent workload runner with latency percentiles and throughput metrics.',
-      'Docker telemetry and CI-ready regression gates.',
-      'FastAPI dashboard for the results.',
+    stats: [
+      { value: '3', label: 'Databases raced' },
+      { value: '5', label: 'Workload scenarios' },
+      { value: '48', label: 'Concurrent workers, max' },
     ],
-    tags: ['Python', 'FastAPI', 'PostgreSQL', 'MongoDB', 'Docker'],
+    bullets: [
+      'Concurrent workload runner benchmarking PostgreSQL, MongoDB and DynamoDB Local with p50/p95/p99 latency, throughput and Docker telemetry.',
+      'CI regression gates that fail the build on a 15% p95 latency or 20% cost regression.',
+      'FastAPI dashboard for cost-aware scoring, baseline comparison and CSV exports.',
+    ],
+    tags: ['Python', 'FastAPI', 'PostgreSQL', 'MongoDB', 'DynamoDB Local', 'Docker'],
     links: [{ label: 'GitHub', href: 'https://github.com/vedant1317/CC-Project' }],
   },
   {
@@ -194,7 +209,7 @@ export const CHAPTERS = [
     kicker: "Last stop · Let's build",
     title: 'Something real.',
     summary:
-      'Opportunities, collaborations, or a conversation about backend systems and AI agents: drop a letter in the box.',
+      'Opportunities, collaborations, or a conversation about backend systems and AI agents: drop a letter in the box, or pull up a stool. Filter coffee or matcha, your call.',
     links: [
       { label: LINKS.email, href: `mailto:${LINKS.email}` },
       { label: 'LinkedIn', href: LINKS.linkedin },

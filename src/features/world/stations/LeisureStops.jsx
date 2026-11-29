@@ -5,6 +5,8 @@ import { RoundedBox, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import fontBold from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff?url'
 import { NEON_LIME } from '../Island.jsx'
+import { FilmCamera, CafeTable, ToteBag, Turntable } from '../props/Things.jsx'
+import { WiredEarphones, Phone } from '../props/Gadgets.jsx'
 
 const Box = ({ args, color, ...props }) => (
   <mesh castShadow receiveShadow {...props}>
@@ -171,6 +173,26 @@ export function DriveIn() {
           <meshBasicMaterial color="#1a1533" />
         </Text>
       </group>
+      {/* after-hours corner: vinyl on the turntable, a film camera, the tote */}
+      <mesh position={[1.6, 0.4, 2.7]} castShadow>
+        <boxGeometry args={[1.7, 0.8, 1.3]} />
+        <meshStandardMaterial color="#5a4330" />
+      </mesh>
+      <Turntable position={[1.6, 0.8, 2.7]} rotation-y={-0.2} scale={0.95} />
+      <FilmCamera position={[3.4, 0, 3.2]} rotation-y={-0.6} scale={1.1} />
+      <ToteBag position={[-2.4, 0, 3.8]} rotation={[-0.15, 0.3, 0]} scale={1.2} print={'filter\ncoffee\nsupremacy'} />
+      <Phone position={[-1.2, 0, 4.4]} rotation={[-1.45, 0, 0.4]} scale={0.7} glow="#ff8a6b" />
+      <WiredEarphones
+        left={[-0.6, 0.06, 4.9]}
+        right={[-0.3, 0.06, 4.6]}
+        split={[-0.7, 0.04, 4.4]}
+        cable={[
+          [-0.9, 0.04, 4.15],
+          [-1.05, 0.06, 3.95],
+        ]}
+        budSize={0.09}
+        thickness={0.02}
+      />
     </group>
   )
 }
@@ -213,6 +235,8 @@ export function PostBox() {
           <meshBasicMaterial color={NEON_LIME} toneMapped={false} />
         </Text>
       </group>
+      {/* "let's talk" works best over coffee (or matcha) */}
+      <CafeTable position={[-3, 0, 0.5]} rotation-y={0.35} />
     </group>
   )
 }

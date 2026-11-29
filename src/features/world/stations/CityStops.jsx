@@ -3,6 +3,9 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { NEON_LIME } from '../Island.jsx'
+import { FilterCoffee, IcedMatcha } from '../props/Drinks.jsx'
+import { Laptop, WiredEarphones } from '../props/Gadgets.jsx'
+import { ToteBag } from '../props/Things.jsx'
 
 const Box = ({ args, color, ...props }) => (
   <mesh castShadow receiveShadow {...props}>
@@ -27,6 +30,24 @@ export function BusStop() {
           <meshBasicMaterial color={NEON_LIME} toneMapped={false} />
         </mesh>
       </group>
+      {/* someone's stuff, set down in front of the shelter: tote, iced matcha, tangled wired earphones */}
+      <ToteBag position={[-1.7, 0, 2.3]} rotation={[-0.12, 0.3, 0]} scale={1.8} />
+      <IcedMatcha position={[-0.1, 0, 2.6]} scale={1.25} />
+      <WiredEarphones
+        left={[0.9, 0.14, 2.95]}
+        right={[1.55, 0.14, 3.2]}
+        split={[1.2, 0.07, 2.4]}
+        cable={[
+          [1.8, 0.06, 2.1],
+          [2.35, 0.06, 2.5],
+          [1.95, 0.06, 2.95],
+          [2.45, 0.06, 3.3],
+        ]}
+        budSize={0.16}
+        thickness={0.04}
+      />
+      {/* and a statue-sized filter coffee, because why not */}
+      <FilterCoffee position={[-4.3, 0, 1.4]} scale={1.9} />
     </group>
   )
 }
@@ -68,6 +89,8 @@ export function Campus() {
           color={c}
         />
       ))}
+      <Laptop position={[-3.2, 1.08, 3.6]} rotation-y={0.35} scale={0.85} />
+      <IcedMatcha position={[-1.6, 0, 4]} scale={1.1} />
     </group>
   )
 }
@@ -121,6 +144,14 @@ export function Arena() {
           <meshStandardMaterial color={['#e94e5b', '#3a6ea5', '#f2c230', '#efe3cf'][i % 4]} />
         </mesh>
       ))}
+      {/* hackathon table: laptops facing the crowd, filter coffee for the 3 a.m. stretch */}
+      <mesh position={[-2.2, 1.05, -1.2]} castShadow>
+        <boxGeometry args={[3.4, 0.5, 1.1]} />
+        <meshStandardMaterial color="#efe3cf" />
+      </mesh>
+      <Laptop position={[-3.1, 1.3, -1.25]} scale={0.75} />
+      <Laptop position={[-1.4, 1.3, -1.25]} scale={0.75} />
+      <FilterCoffee position={[-2.25, 1.3, -0.95]} scale={0.32} steam={false} />
     </group>
   )
 }
@@ -161,6 +192,11 @@ export function Workshop() {
       <Gear radius={1.1} teeth={10} speed={1.2} position={[-2.4, 2.4, 2.4]} />
       <Gear radius={0.7} teeth={7} speed={-1.9} position={[-0.75, 3.05, 2.4]} />
       <Box args={[0.8, 5, 0.8]} position={[3, 3.5, -2.8]} color="#8f8aa0" />
+      <mesh position={[2.6, 0.4, 3]} castShadow>
+        <boxGeometry args={[0.9, 0.8, 0.9]} />
+        <meshStandardMaterial color="#8a6a52" />
+      </mesh>
+      <FilterCoffee position={[2.6, 0.8, 3]} scale={0.55} />
     </group>
   )
 }

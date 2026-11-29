@@ -10,6 +10,8 @@ import Island from './Island.jsx'
 import Decor from './Decor.jsx'
 import Player from './Player.jsx'
 import Stations from './stations/Stations.jsx'
+import Hobbies from './hobbies/Hobbies.jsx'
+import Protagonist from './hero/Protagonist.jsx'
 import { selectTier, useStore } from '../../lib/store.js'
 
 const TIERS = {
@@ -65,6 +67,8 @@ export default function WorldCanvas() {
         <Island />
         <Decor />
         <Stations />
+        <Hobbies />
+        <Protagonist />
         <Player />
         <ReadySignal />
       </Suspense>

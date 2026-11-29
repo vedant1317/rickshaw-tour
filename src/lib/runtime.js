@@ -11,6 +11,8 @@ export const runtime = {
   },
   keys: new Set(),
   target: null, // THREE.Vector3 for click/tap-to-drive
+  cutT: -1, // seconds into the current cutscene, -1 when none is playing
+  timeScale: 1, // < 1 while the radio wheel is open (GTA-style slow motion)
 }
 
 export const setDriveTarget = (point) => {

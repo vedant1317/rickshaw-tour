@@ -4,6 +4,7 @@ import Hud from './features/hud/Hud.jsx'
 import Intro from './features/intro/Intro.jsx'
 import ChapterPanel from './features/story/ChapterPanel.jsx'
 import ChapterList from './features/story/ChapterList.jsx'
+import Cutscene from './features/story/Cutscene.jsx'
 import { useKeyboard } from './features/hud/useKeyboard.js'
 
 // three.js is most of the bundle; load it after the first paint so the intro card appears immediately.
@@ -34,6 +35,7 @@ export default function App() {
           <Intro />
           <Hud />
           <ChapterPanel />
+          <Cutscene />
         </main>
       )}
       <ChapterList forced={!webgl} />

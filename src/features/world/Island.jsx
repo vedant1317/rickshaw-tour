@@ -7,6 +7,9 @@ import { ISLAND_R, ROAD_HALF_W, ROAD_SAMPLES, roadNormal } from '../../lib/layou
 import { ribbon } from '../../lib/geometry.js'
 import { setDriveTarget } from '../../lib/runtime.js'
 import { useStore } from '../../lib/store.js'
+import { FilterCoffee, IcedMatcha } from './props/Drinks.jsx'
+import { WiredEarphones } from './props/Gadgets.jsx'
+import { ToteBag } from './props/Things.jsx'
 
 export const NEON_LIME = new THREE.Color(2.4, 3.6, 0.5)
 const NEON_CREAM = new THREE.Color(3.2, 2.6, 2)
@@ -116,6 +119,26 @@ function NameSign() {
       ))}
       {face(0)}
       <group rotation-y={Math.PI}>{face(0)}</group>
+      {/* giant earphones slung over the sign, cable running down to the grass */}
+      <WiredEarphones
+        left={[7, 12.1, 0.75]}
+        right={[9.3, 11.4, 0.75]}
+        split={[8.2, 13.8, 0.1]}
+        cable={[
+          [9.6, 13.8, -0.25],
+          [11.4, 13.4, -0.5],
+          [12.3, 10.5, -0.55],
+          [12.5, 5.5, -0.45],
+          [12.5, 1.6, 0.1],
+          [12.1, 0.2, 1.4],
+          [11.2, 0.2, 2.6],
+        ]}
+        budSize={0.5}
+        thickness={0.09}
+      />
+      <FilterCoffee position={[-9.5, 0, 5.5]} scale={2.8} />
+      <IcedMatcha position={[8.3, 0, 5.8]} scale={3} />
+      <ToteBag position={[-8, 0, -6]} rotation={[-0.1, Math.PI + 0.3, 0]} scale={2.6} />
     </group>
   )
 }

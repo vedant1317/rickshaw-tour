@@ -1,6 +1,6 @@
 // Top-down map: the road loop, numbered stops (click to drive there) and a live marker for the rickshaw.
 import { useEffect, useRef } from 'react'
-import { ISLAND_R, ROAD_SAMPLES, STATIONS } from '../../lib/layout.js'
+import { HOBBY_SPOTS, ISLAND_R, ROAD_SAMPLES, STATIONS } from '../../lib/layout.js'
 import { runtime } from '../../lib/runtime.js'
 import { useStore } from '../../lib/store.js'
 import { CHAPTERS } from '../story/chapters.js'
@@ -53,6 +53,14 @@ export default function Minimap() {
             {s.index + 1}
           </button>
         ))}
+        <span
+          className="minimap__soon"
+          style={{ left: pct(HOBBY_SPOTS.dock.position.x), top: pct(HOBBY_SPOTS.dock.position.z) }}
+          title="Chapter 12 · coming soon"
+          aria-hidden="true"
+        >
+          ?
+        </span>
       </div>
     </nav>
   )

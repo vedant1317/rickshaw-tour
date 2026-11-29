@@ -2,7 +2,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { ISLAND_R, ROAD_HALF_W, ROAD_SAMPLES, STATIONS, mulberry32 } from '../../lib/layout.js'
+import { HOBBY_SPOTS, ISLAND_R, ROAD_HALF_W, ROAD_SAMPLES, STATIONS, mulberry32 } from '../../lib/layout.js'
 import { merge, paint } from '../../lib/geometry.js'
 
 function palmGeometry() {
@@ -33,7 +33,10 @@ function scatter(count, seed, accept) {
 }
 
 const clearOfRoad = (p, margin) => ROAD_SAMPLES.every((q) => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 > margin * margin)
-const clearOfStations = (p, margin) => STATIONS.every((s) => s.position.distanceTo(p) > s.radius + margin)
+const clearOfStations = (p, margin) =>
+  STATIONS.every((s) => s.position.distanceTo(p) > s.radius + margin) &&
+  // Hobby corners get a wider berth so palms don't hide them from the road.
+  Object.values(HOBBY_SPOTS).every((s) => s.position.distanceTo(p) > s.radius + margin + 4)
 
 function Palms() {
   const ref = useRef()

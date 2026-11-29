@@ -14,6 +14,22 @@ export function useKeyboard() {
       const k = e.key.toLowerCase()
       const s = useStore.getState()
 
+      // Radio wheel open: it owns the arrows, Enter and Esc; nothing else gets through.
+      if (s.radio.wheel) {
+        if (k === 'arrowright' || k === 'arrowdown') s.stepPick(1)
+        else if (k === 'arrowleft' || k === 'arrowup') s.stepPick(-1)
+        else if (k === 'enter') s.commitWheel()
+        else if (k === 'escape') s.closeWheel()
+        if (k.startsWith('arrow') || k === 'enter') e.preventDefault()
+        return
+      }
+      if (s.cutscene) {
+        if (k === 'escape' || k === 'enter' || k === ' ' || k === 'e') {
+          e.preventDefault()
+          s.endCutscene()
+        }
+        return
+      }
       if (k === 'escape') {
         if (s.showList) s.toggleList(false)
         else if (s.openId) s.close()
@@ -24,10 +40,12 @@ export function useKeyboard() {
       const onButton = e.target instanceof HTMLElement && e.target.closest('button, a')
 
       if (k === 'e' || (k === 'enter' && !onButton)) {
-        if (s.nearId && !s.openId) s.open(s.nearId)
+        if (s.nearId && !s.openId) s.playOrOpen(s.nearId)
         return
       }
       if (k === 'h') return horn()
+      if (k === 'r') return s.toggleRadio()
+      if (k === 'q' && !e.repeat) return s.openWheel(true) // hold Q, release to tune
       if (s.mode === 'tour' && (k === 'arrowright' || (k === ' ' && !onButton))) {
         e.preventDefault()
         return s.step(1)
@@ -40,7 +58,12 @@ export function useKeyboard() {
         runtime.keys.add(k)
       }
     }
-    const up = (e) => runtime.keys.delete(e.key.toLowerCase())
+    const up = (e) => {
+      const k = e.key.toLowerCase()
+      runtime.keys.delete(k)
+      const s = useStore.getState()
+      if (k === 'q' && s.radio.wheel && s.radio.viaKey) s.commitWheel()
+    }
     const clear = () => runtime.keys.clear()
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
