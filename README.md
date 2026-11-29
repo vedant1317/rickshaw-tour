@@ -17,18 +17,18 @@ Deploys to Vercel as a plain Vite app (framework preset "Vite", output `dist/`).
 
 ## Controls
 
-| Input                                     | Action                         |
-| ----------------------------------------- | ------------------------------ |
-| `W A S D` / arrows                        | drive                          |
-| `Shift`                                   | boost                          |
-| `E` / `Enter`                             | open the stop you're parked at |
-| `Esc`                                     | close the panel or list        |
-| `Space` / `H`                             | horn                           |
-| `Q` (hold)                                | radio station wheel            |
-| `R`                                       | radio on/off                   |
-| `C` (a C pad on touch screens)            | switch to Highway Rush         |
-| click / tap ground                        | drive there                    |
-| minimap numbers, floating tags, landmarks | drive to that stop             |
+| Input                                     | Action                                                      |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| `W A S D` / arrows                        | drive                                                       |
+| `Shift`                                   | boost                                                       |
+| `E` / `Enter`                             | open the stop you're parked at                              |
+| `Esc`                                     | close the panel or list; otherwise back to the landing card |
+| `Space` / `H`                             | horn                                                        |
+| `Q` (hold)                                | radio station wheel                                         |
+| `R`                                       | radio on/off                                                |
+| `C` (a C pad on touch screens)            | switch to Highway Rush                                      |
+| click / tap ground                        | drive there                                                 |
+| minimap numbers, floating tags, landmarks | drive to that stop                                          |
 
 **Highway Rush** (the endless mode: top bar or intro card):
 

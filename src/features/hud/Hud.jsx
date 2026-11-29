@@ -82,7 +82,7 @@ export default function Hud() {
         ) : (
           <>
             <kbd>WASD</kbd> drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> open · <kbd>Space</kbd> horn · <kbd>Q</kbd>{' '}
-            radio wheel · <kbd>C</kbd> Highway Rush
+            radio wheel · <kbd>C</kbd> Highway Rush · <kbd>Esc</kbd> menu
           </>
         )}
       </p>

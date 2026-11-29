@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { runtime } from '../../lib/runtime.js'
 import { useStore } from '../../lib/store.js'
-import { horn, setSound } from '../../lib/audio.js'
+import { horn, setEngineSpeed, setSound } from '../../lib/audio.js'
 import { skipYouTube } from '../../lib/youtubeRadio.js'
 
 const DRIVE = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'])
@@ -31,9 +31,18 @@ export function useKeyboard() {
         }
         return
       }
+      // Esc peels back one layer at a time: the list, then an open chapter, then the drive itself (back to the
+      // landing card, which otherwise has no way back to it).
       if (k === 'escape') {
         if (s.showList) s.toggleList(false)
         else if (s.openId) s.close()
+        else if (s.phase === 'play') {
+          runtime.keys.clear()
+          runtime.target = null
+          runtime.player.speed = 0
+          setEngineSpeed(0)
+          s.goHome()
+        }
         return
       }
       // C toggles Highway Rush (the endless mode) from anywhere once the world has loaded.

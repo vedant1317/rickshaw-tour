@@ -49,6 +49,8 @@ export const useStore = create((set, get) => ({
   startRoam: () => set({ phase: 'play', mode: 'roam', openId: null, cutscene: null, showList: false }),
   startHighway: () => set({ phase: 'highway', openId: null, cutscene: null, showList: false }),
   exitHighway: () => set({ phase: 'play', mode: 'roam', openId: null, cutscene: null }),
+  /** Back to the landing card (Esc from the drive): the city orbits behind it again. */
+  goHome: () => set({ phase: 'intro', openId: null, cutscene: null, showList: false, arrivedIndex: -1 }),
   goTo: (i) =>
     set({
       phase: 'play',
