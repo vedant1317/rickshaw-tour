@@ -20,7 +20,7 @@ export const CHAPTERS = [
     summary:
       'Software engineer at the intersection of backend systems, AI agents and cloud security. Currently Technical Intern @ ARCON and B.Tech IT @ KJ Somaiya. Hop in: this auto-rickshaw does a lap of everything I have built so far.',
     stats: [
-      { value: '9.55', label: 'CGPA' },
+      { value: '9.5', label: 'CGPA' },
       { value: '2', label: 'National hackathon finals' },
       { value: '0.931', label: 'ROC-AUC · MolecularGNN (BBBP)' },
       { value: '10', label: 'AI agents in NERVE' },
@@ -40,7 +40,7 @@ export const CHAPTERS = [
     summary:
       'Where the story starts: an IT degree with an AI honours track, and a habit of collecting certificates on the side.',
     stats: [
-      { value: '9.55', label: 'CGPA' },
+      { value: '9.5', label: 'CGPA' },
       { value: '85%', label: 'HSC · Ryan Intl., Sanpada (2023)' },
       { value: '97.33%', label: "SSC · St Mary's ICSE (2021)" },
     ],
@@ -193,7 +193,7 @@ export const CHAPTERS = [
     stats: [
       { value: '105', label: 'Films logged on Letterboxd' },
       { value: '3.65★', label: 'Average rating' },
-      { value: '79', label: 'WPM personal best · 99% acc' },
+      { value: '102', label: 'WPM personal best' },
       { value: '163', label: 'Typing tests completed' },
     ],
     links: [

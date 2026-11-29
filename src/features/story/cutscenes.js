@@ -83,7 +83,7 @@ export const SCENES = {
       color: '#f4efe6',
     },
     special: 'Night-Before Revision',
-    ultimate: '9.55 CGPA Burst',
+    ultimate: '9.5 CGPA Burst',
     lines: {
       hero: 'KJ Somaiya, 2023. Every story starts with a syllabus.',
       villain: 'Four hundred chapters. Exams at dawn.',
@@ -235,7 +235,7 @@ export const SCENES = {
       color: '#ff3d1f',
     },
     special: 'Film Break',
-    ultimate: '79-WPM Barrage',
+    ultimate: '102-WPM Barrage',
     lines: {
       hero: 'After hours. The fight nobody sees.',
       villain: 'Just one more commit. Then another.',
