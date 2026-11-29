@@ -2056,6 +2056,12 @@ html[data-highway] .radio-hud__chip {
   top: 124px;
   z-index: 25;
 }
+.mode-pad--menu {
+  position: fixed;
+  left: 16px;
+  top: 186px;
+  z-index: 25;
+}
 .mode-pad--highway {
   position: fixed;
   right: 16px;

@@ -22,7 +22,7 @@ Deploys to Vercel as a plain Vite app (framework preset "Vite", output `dist/`).
 | `W A S D` / arrows                        | drive                                                       |
 | `Shift`                                   | boost                                                       |
 | `E` / `Enter`                             | open the stop you're parked at                              |
-| `Esc`                                     | close the panel or list; otherwise back to the landing card |
+| `Esc` (the Menu pad on touch screens)     | close the panel or list; otherwise back to the landing card |
 | `Space` / `H`                             | horn                                                        |
 | `Q` (hold)                                | radio station wheel                                         |
 | `R`                                       | radio on/off                                                |

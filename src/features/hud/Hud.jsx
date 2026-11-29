@@ -4,6 +4,7 @@ import { CHAPTERS, chapterIndex } from '../story/chapters.js'
 import Minimap from './Minimap.jsx'
 import RadioHud from '../radio/RadioHud.jsx'
 import ModePad from './ModePad.jsx'
+import { goHome } from './goHome.js'
 
 const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
@@ -76,6 +77,13 @@ export default function Hud() {
       <Minimap />
       <RadioHud />
       {coarse && <ModePad className="mode-pad--drive" />}
+      {/* touch screens have no Esc: this takes you back to the landing card */}
+      {coarse && (
+        <button type="button" className="mode-pad mode-pad--menu" onClick={goHome} aria-label="Menu: back to the start">
+          <kbd>≡</kbd>
+          <span>Menu</span>
+        </button>
+      )}
       <p className="keys card" aria-hidden="true">
         {coarse ? (
           'Tap the ground to drive there · tap a stop on the map · C for Highway Rush'

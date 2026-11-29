@@ -2,7 +2,8 @@
 import { useEffect } from 'react'
 import { runtime } from '../../lib/runtime.js'
 import { useStore } from '../../lib/store.js'
-import { horn, setEngineSpeed, setSound } from '../../lib/audio.js'
+import { horn, setSound } from '../../lib/audio.js'
+import { goHome } from './goHome.js'
 import { skipYouTube } from '../../lib/youtubeRadio.js'
 
 const DRIVE = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'])
@@ -36,13 +37,7 @@ export function useKeyboard() {
       if (k === 'escape') {
         if (s.showList) s.toggleList(false)
         else if (s.openId) s.close()
-        else if (s.phase === 'play') {
-          runtime.keys.clear()
-          runtime.target = null
-          runtime.player.speed = 0
-          setEngineSpeed(0)
-          s.goHome()
-        }
+        else if (s.phase === 'play') goHome()
         return
       }
       // C toggles Highway Rush (the endless mode) from anywhere once the world has loaded.
