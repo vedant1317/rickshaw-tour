@@ -5,7 +5,8 @@ import { useEffect, useRef } from 'react'
 import { useStore } from '../../lib/store.js'
 import { runtime } from '../../lib/runtime.js'
 import { setSound } from '../../lib/audio.js'
-import { loadMixtape, playFiles, playSynth, stopRadio, tuningStatic } from '../../lib/radio.js'
+import { loadMixtape, pauseRadio, playFiles, playSynth, stopRadio, tuningStatic } from '../../lib/radio.js'
+import { pauseYouTube, playYouTube, stopYouTube } from '../../lib/youtubeRadio.js'
 import RadioWheel from './RadioWheel.jsx'
 
 const stationById = (list, id) => list.find((s) => s.id === id) ?? list[0]
@@ -15,20 +16,38 @@ function useRadioEngine() {
   const { on, id, wheel, tunedAt } = useStore((s) => s.radio)
   const sound = useStore((s) => s.sound)
   const stations = useStore((s) => s.radioStations)
+  const fighting = useStore((s) => Boolean(s.cutscene))
   const first = useRef(true)
 
   useEffect(() => setSound(sound), [sound])
 
   useEffect(() => {
     const st = stationById(stations, id)
+    stopYouTube()
+    useStore.getState().setLiveTrack(null)
     if (!on || !sound) return stopRadio()
     if (!first.current) tuningStatic()
     first.current = false
     if (st.kind === 'files') playFiles(st.files)
-    else playSynth(st.id)
+    else if (st.kind === 'youtube') {
+      stopRadio()
+      playYouTube(st, useStore.getState().setLiveTrack)
+    } else playSynth(st.id)
   }, [on, id, sound, tunedAt, stations])
 
-  useEffect(() => () => stopRadio(), [])
+  // The radio goes quiet for every cutscene (they have their own score) and resumes where it left off.
+  useEffect(() => {
+    pauseRadio(fighting)
+    pauseYouTube(fighting)
+  }, [fighting])
+
+  useEffect(
+    () => () => {
+      stopRadio()
+      stopYouTube()
+    },
+    [],
+  )
 
   // Slow the world down while the wheel is open, like GTA.
   useEffect(() => {
@@ -49,18 +68,25 @@ function useRadioEngine() {
 function Toasts() {
   const { on, id, tunedAt } = useStore((s) => s.radio)
   const stations = useStore((s) => s.radioStations)
+  const live = useStore((s) => s.liveTrack)
   if (!tunedAt) return null
   const st = stationById(stations, id)
+  const track = st.kind === 'youtube' ? live : st.track
   return (
-    <div key={tunedAt} className="radio-hud__toasts" aria-live="polite">
-      <p className="radio-hud__station">{on ? st.name : 'Radio off'}</p>
+    <>
+      <div key={tunedAt} className="radio-hud__toasts" aria-live="polite">
+        <p className="radio-hud__station">{on ? st.name : 'Radio off'}</p>
+      </div>
       {on && (
-        <p className="radio-hud__now">
-          <span aria-hidden="true">♫ </span>
-          {st.track ? `${st.track.title} — ${st.track.artist}` : st.genre}
-        </p>
+        // Re-keys when a YouTube station moves to its next song, so the line slides in again.
+        <div key={`${tunedAt}-${track?.at ?? 0}`} className="radio-hud__toasts">
+          <p className="radio-hud__now">
+            <span aria-hidden="true">♫ </span>
+            {track ? `${track.title} — ${track.artist}` : st.kind === 'youtube' ? 'Tuning in…' : st.genre}
+          </p>
+        </div>
       )}
-    </div>
+    </>
   )
 }
 

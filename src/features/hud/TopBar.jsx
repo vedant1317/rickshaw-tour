@@ -8,7 +8,8 @@ export default function TopBar({ webgl }) {
   const quality = useStore((s) => s.quality)
   const autoTier = useStore((s) => s.autoTier)
   const sound = useStore((s) => s.sound)
-  const { toggleList, setQuality, toggleSound } = useStore.getState()
+  const highway = useStore((s) => s.phase === 'highway')
+  const { toggleList, setQuality, toggleSound, startHighway, exitHighway } = useStore.getState()
 
   const onSound = () => {
     setSound(!sound)
@@ -26,6 +27,17 @@ export default function TopBar({ webgl }) {
           Chapters
         </button>
         <a href={`mailto:${LINKS.email}`}>Contact</a>
+        {webgl && (
+          <button
+            type="button"
+            onClick={() => {
+              setSound(sound) // audio may only start inside a click
+              ;(highway ? exitHighway : startHighway)()
+            }}
+          >
+            {highway ? 'Night Drive' : 'Highway Rush'}
+          </button>
+        )}
         {webgl && (
           <label className="nav__select">
             <span>Display</span>

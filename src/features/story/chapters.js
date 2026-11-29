@@ -172,8 +172,8 @@ export const CHAPTERS = [
       { name: 'Tools', items: ['Git', 'GitHub', 'FastAPI', 'Vercel'] },
     ],
     stats: [
-      { value: '50', label: 'LeetCode problems (29 E · 21 M)' },
-      { value: '8', label: 'Public GitHub repos' },
+      { value: '100', label: 'LeetCode problems solved' },
+      { value: '17', label: 'Public GitHub repos' },
     ],
     links: [
       { label: 'LeetCode', href: LINKS.leetcode },

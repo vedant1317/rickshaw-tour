@@ -3,6 +3,7 @@ import { useStore } from '../../lib/store.js'
 import { CHAPTERS, chapterIndex } from '../story/chapters.js'
 import Minimap from './Minimap.jsx'
 import RadioHud from '../radio/RadioHud.jsx'
+import ModePad from './ModePad.jsx'
 
 const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
@@ -74,13 +75,14 @@ export default function Hud() {
       <TourBar />
       <Minimap />
       <RadioHud />
+      {coarse && <ModePad className="mode-pad--drive" />}
       <p className="keys card" aria-hidden="true">
         {coarse ? (
-          'Tap the ground to drive there · tap a stop on the map'
+          'Tap the ground to drive there · tap a stop on the map · C for Highway Rush'
         ) : (
           <>
-            <kbd>WASD</kbd> drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> open · <kbd>←</kbd>
-            <kbd>→</kbd> tour · <kbd>H</kbd> horn · <kbd>Q</kbd> radio wheel
+            <kbd>WASD</kbd> drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> open · <kbd>Space</kbd> horn · <kbd>Q</kbd>{' '}
+            radio wheel · <kbd>C</kbd> Highway Rush
           </>
         )}
       </p>

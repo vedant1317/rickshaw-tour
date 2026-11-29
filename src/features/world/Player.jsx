@@ -110,7 +110,7 @@ export default function Player() {
   const look = useRef(new THREE.Vector3())
   const lastMode = useRef(null)
   const roll = useRef(0)
-  const cut = useRef({ key: null, start: 0 })
+  const cut = useRef({ key: null, start: 0, fromPos: new THREE.Vector3(), fromLook: new THREE.Vector3(), fov: FOV })
 
   useFrame((state, rawDt) => {
     const dt = Math.min(rawDt, 0.05) * runtime.timeScale
@@ -137,6 +137,7 @@ export default function Player() {
 
     // Pose the rickshaw.
     const g = vehicle.current
+    g.visible = !store.cutscene // out of shot during cutscenes: it blocked the fights
     g.position.copy(p.position)
     g.rotation.y = p.heading
     const { body, wheels } = parts.current
@@ -161,32 +162,48 @@ export default function Player() {
   )
 }
 
-// Runs the arrival cutscene: the rickshaw parks and the camera plays three shots, stepped at 12 fps
-// like hand-drawn animation ("on twos"). Ends itself after CUT.duration; Skip ends it early.
+const ENTER = 1.1 // seconds the camera takes to glide from the chase view into the first shot
+const smooth = (x) => {
+  const t = THREE.MathUtils.clamp(x, 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
+// Runs the arrival cutscene: the rickshaw parks and the camera glides from the chase view into the fight's
+// shots (cutsceneCamera.js). Ends itself after CUT.duration; Skip ends it early, and followCamera eases back.
 function playCutscene(state, cam, look, p, cutscene, clock) {
   if (clock.key !== cutscene.key) {
     clock.key = cutscene.key
     clock.start = state.clock.elapsedTime
+    clock.fromPos.copy(cam.position)
+    clock.fromLook.copy(look)
+    clock.fov = cam.fov
     runtime.keys.clear()
     runtime.target = null
     p.speed = 0
     setEngineSpeed(0)
   }
   const t = state.clock.elapsedTime - clock.start
-  runtime.cutT = t
+  // After the JoJo freeze frame everything holds still: camera and poses read the frozen time.
+  const shown = Math.min(t, CUT.freeze)
+  runtime.cutT = shown
   if (t >= CUT.duration) {
     runtime.cutT = -1
     useStore.getState().endCutscene()
     return
   }
-  const onTwos = Math.floor(t * 12) / 12
   const idx = chapterIndex(cutscene.id)
   const next = idx < STATIONS.length - 1 ? STATIONS[idx + 1] : null // the final cliffhanger looks at the sign
-  cutsceneCamera(STATIONS[idx], SCENES[cutscene.id], onTwos, cam.position, look, next)
+  cutsceneCamera(STATIONS[idx], SCENES[cutscene.id], shown, cam.position, look, next)
+  const k = smooth(t / ENTER)
+  if (k < 1) {
+    cam.position.lerpVectors(clock.fromPos, cam.position, k)
+    look.lerpVectors(clock.fromLook, look, k)
+  }
   cam.lookAt(look)
   // Portrait screens get a wider lens, otherwise the horizontal view is a sliver.
-  const fov = cam.aspect < 1 ? 52 : CUT_FOV
-  if (cam.fov !== fov) {
+  const target = cam.aspect < 1 ? 52 : CUT_FOV
+  const fov = clock.fov + (target - clock.fov) * k
+  if (Math.abs(cam.fov - fov) > 0.01) {
     cam.fov = fov
     cam.updateProjectionMatrix()
   }

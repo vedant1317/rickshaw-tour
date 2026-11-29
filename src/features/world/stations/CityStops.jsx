@@ -3,6 +3,9 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { NEON_LIME } from '../Island.jsx'
+import { useStore } from '../../../lib/store.js'
+import { runtime } from '../../../lib/runtime.js'
+import { CUT } from '../../story/cutscenes.js'
 import { FilterCoffee, IcedMatcha } from '../props/Drinks.jsx'
 import { Laptop, WiredEarphones } from '../props/Gadgets.jsx'
 import { ToteBag } from '../props/Things.jsx'
@@ -98,6 +101,7 @@ export function Campus() {
 export function Arena() {
   const screen = useRef()
   const beams = useRef()
+  const people = useRef()
   const crowd = useMemo(
     () => Array.from({ length: 16 }, (_, i) => [((i % 8) - 3.5) * 1.05, 0, 2.2 + Math.floor(i / 8) * 1.1]),
     [],
@@ -106,6 +110,17 @@ export function Arena() {
     const t = clock.elapsedTime
     screen.current.color.setRGB(0.6 + Math.sin(t) * 0.4, 0.5, 2 + Math.sin(t * 0.7) * 0.6)
     beams.current.children.forEach((b, i) => (b.rotation.z = Math.sin(t * 0.9 + i * 2) * 0.5))
+    // When the villain crashes the hackathon, the crowd scatters off both sides (and drifts back afterwards).
+    const fight = useStore.getState().cutscene?.id === 'community' && runtime.cutT >= 0
+    const k = fight ? THREE.MathUtils.clamp((runtime.cutT - CUT.villainIn[0]) / 1.2, 0, 1) : 0
+    people.current.children.forEach((m, i) => {
+      const [x, , z] = crowd[i]
+      const run = k * k * (7 + (i % 3))
+      m.position.x = x + Math.sign(x) * run
+      m.position.y = 0.75 + Math.abs(Math.sin(k * 14 + i)) * 0.25 * (k > 0 && k < 1 ? 1 : 0)
+      m.position.z = z + run * 0.3
+    })
+    people.current.visible = k < 1 // the group, so it doesn't fight the per-mesh occlusion in Station.jsx
   })
   return (
     <group>
@@ -138,12 +153,14 @@ export function Arena() {
           </mesh>
         ))}
       </group>
-      {crowd.map((p, i) => (
-        <mesh key={i} position={[p[0], 0.75, p[2]]} castShadow>
-          <capsuleGeometry args={[0.28, 0.8, 4, 8]} />
-          <meshStandardMaterial color={['#e94e5b', '#3a6ea5', '#f2c230', '#efe3cf'][i % 4]} />
-        </mesh>
-      ))}
+      <group ref={people}>
+        {crowd.map((p, i) => (
+          <mesh key={i} position={[p[0], 0.75, p[2]]} castShadow>
+            <capsuleGeometry args={[0.28, 0.8, 4, 8]} />
+            <meshStandardMaterial color={['#e94e5b', '#3a6ea5', '#f2c230', '#efe3cf'][i % 4]} />
+          </mesh>
+        ))}
+      </group>
       {/* hackathon table: laptops facing the crowd, filter coffee for the 3 a.m. stretch */}
       <mesh position={[-2.2, 1.05, -1.2]} castShadow>
         <boxGeometry args={[3.4, 0.5, 1.1]} />

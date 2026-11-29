@@ -844,10 +844,10 @@ html[data-cutscene] :is(.topbar, .tourbar, .minimap, .keys, .prompt, .tag-anchor
   0% {
     --iris: 0px;
   }
-  8.1% {
+  7.5% {
     --iris: 150vmax;
   }
-  92.6% {
+  93.2% {
     --iris: 150vmax;
   }
   100% {
@@ -1045,37 +1045,107 @@ html[data-shake] .world {
     0 0 24px var(--tint),
     6px 6px 0 #0b0820;
 }
-.cut__stamp {
-  position: absolute;
-  right: clamp(16px, 10vw, 140px);
-  top: 42%;
-  margin: 0;
-  padding: 6px 18px;
-  border: 4px solid #ff2d4a;
-  color: #ff2d4a;
-  font: 700 clamp(26px, 4vw, 46px) / 1 var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  rotate: -12deg;
-  background: rgba(11, 8, 32, 0.55);
-}
 .cut__next {
   position: absolute;
-  right: 24px;
-  bottom: calc(var(--bar) + 16px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  text-align: right;
+  left: clamp(12px, 4vw, 48px);
+  bottom: calc(var(--bar) + 2px);
+  margin: 0;
+  padding: 2px 10px;
+  background: #0b0b0b;
+  border: 2px solid #f2f2ec;
+  font:
+    400 clamp(13px, 1.6vw, 17px) / 1.2 'Patrick Hand',
+    'Comic Sans MS',
+    cursive;
+  color: #f2f2ec;
 }
-.cut__next .cut__tag {
-  color: var(--tint);
+/* JoJo-style freeze frame: the captured last frame, graded to monochrome in FreezeFrame.jsx, held under a
+   dark vignette. (Blend modes can't reach the WebGL canvas from inside this overlay, so no blending here.) */
+.cut__still {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
-.cut__next strong {
-  font: 700 clamp(16px, 2.2vw, 24px) / 1.1 var(--sans);
+.cut__still canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: cut-still 0.18s ease-out both;
+}
+@keyframes cut-still {
+  from {
+    opacity: 0;
+    filter: brightness(1.8);
+  }
+}
+.cut__mono {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(0, 0, 0, 0.6));
+}
+@keyframes cut-mono {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  100% {
+    opacity: 1;
+  }
+}
+html[data-freeze] .cut__wind,
+html[data-freeze] .cut__grain,
+html[data-freeze] .cut__grade {
+  opacity: 0 !important;
+}
+/* The TO BE CONTINUED arrow: bottom-left, pointing left, slides in from the right. */
+.cut__tbc {
+  position: absolute;
+  left: clamp(12px, 4vw, 48px);
+  bottom: calc(var(--bar) + 18px);
+  width: min(520px, 72vw);
+  opacity: 0;
+}
+.tbc {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5));
+}
+.tbc__text {
+  font:
+    400 27px 'Patrick Hand',
+    'Comic Sans MS',
+    cursive;
+  fill: #f2f2ec;
+  letter-spacing: 0.5px;
+}
+@keyframes cut-tbc {
+  0% {
+    opacity: 1;
+    transform: translateX(110vw);
+  }
+  7% {
+    opacity: 1;
+    transform: translateX(-2%);
+  }
+  9%,
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+/* Villain attack callout: the special-move plate, in the villain's red, from the right. */
+.cut__move--enemy {
+  left: auto;
+  right: clamp(16px, 5vw, 64px);
+  top: calc(var(--bar) + 22px);
+  bottom: auto;
+  background: #ff2d4a;
   color: #fff;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  transform: skewX(12deg);
 }
 
 @keyframes cut-shake {
@@ -1147,24 +1217,6 @@ html[data-shake] .world {
   100% {
     opacity: 0;
     transform: scale(1.08);
-  }
-}
-@keyframes cut-stamp {
-  0% {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-  12% {
-    opacity: 1;
-    transform: scale(0.94);
-  }
-  18%,
-  85% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
   }
 }
 @keyframes cut-next {
@@ -1421,4 +1473,605 @@ html[data-cutscene] :is(.radio-hud__chip, .radio-hud__toasts) {
   background: var(--night);
   color: var(--lime);
   font: 700 10px/1 var(--mono);
+}
+
+/* ---------- Slow-motion ultimate close-up ---------- */
+.cut__slowmo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 120px 30px color-mix(in srgb, var(--tint) 55%, transparent);
+}
+.cut__focus {
+  /* manga concentration lines closing in on him */
+  position: absolute;
+  inset: -30%;
+  background: repeating-conic-gradient(from 0deg, rgba(10, 6, 20, 0.85) 0deg 0.7deg, transparent 0.7deg 4.3deg);
+  mask-image: radial-gradient(circle, transparent 26%, #000 58%);
+  -webkit-mask-image: radial-gradient(circle, transparent 26%, #000 58%);
+  animation: cut-focus 1.8s ease-in-out infinite alternate;
+}
+@keyframes cut-focus {
+  to {
+    transform: rotate(6deg) scale(0.96);
+  }
+}
+@keyframes cut-slowmo {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- WASTED (GTA-style end screen for Highway Rush) ---------- */
+/* The picture itself goes grey in the postprocessing pass and pushes in; this is the band and the word. GTA's
+   lettering is Pricedown: it is used if installed (it needs a web-embedding licence to self-host), otherwise
+   Ultra, squeezed to Pricedown's narrower proportions. */
+.wasted {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 2.6vh, 30px) 0 clamp(10px, 2vh, 24px);
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.82) 16%,
+    rgba(0, 0, 0, 0.82) 84%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+.wasted__word {
+  margin: 0;
+  font:
+    400 clamp(64px, 12.5vw, 156px) / 1 'Pricedown',
+    'Pricedown Bl',
+    'Ultra',
+    Georgia,
+    serif;
+  color: #b1191e;
+  letter-spacing: 0.012em;
+  -webkit-text-stroke: 0.035em #070707;
+  paint-order: stroke fill;
+  text-shadow: 0.02em 0.035em 0 rgba(0, 0, 0, 0.85);
+  transform: scaleX(0.84);
+  animation: wasted-word 0.45s var(--wd, 0s) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes wasted-word {
+  from {
+    opacity: 0;
+    transform: scaleX(0.84) scale(1.22);
+  }
+}
+@keyframes wasted {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  32%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Wasted hides the HUD, like GTA. */
+.hw.is-over :is(.hw-toasts, .radio-hud__chip, .radio-hud__toasts) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+/* Highway Rush: everything darkens a touch under the band, the HUD is gone, results come up after. */
+.hw-over::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5));
+  animation: wasted-dim 0.8s ease-out both;
+  pointer-events: none;
+}
+@keyframes wasted-dim {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Highway Rush ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hw {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.hw > * {
+  pointer-events: auto;
+}
+/* Results card numbers */
+.hw-results {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.hw-results dt {
+  color: var(--ink-3);
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.hw-results dd {
+  margin: 2px 0 0;
+  font: 700 24px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.hw-pause {
+  position: fixed;
+  right: 16px;
+  top: 84px;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  font: 700 16px var(--sans);
+  cursor: pointer;
+}
+.hw-toasts {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.hw-toast {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--glass-strong);
+  font: 700 clamp(16px, 2.4vw, 22px) var(--sans);
+  white-space: nowrap;
+  animation: hw-toast 1.6s ease-out both;
+}
+.hw-toast--close {
+  color: var(--lime);
+}
+.hw-toast--crash {
+  color: #ff5a5f;
+}
+.hw-toast--km {
+  color: #ffd27a;
+}
+@keyframes hw-toast {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(1.15);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.hw-card {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  width: min(500px, calc(100vw - 32px));
+  padding: 26px;
+  animation: rise 0.4s ease-out both;
+}
+.hw-card h2 {
+  margin: 4px 0 10px;
+  font: 700 clamp(32px, 5vw, 46px) / 1 var(--sans);
+  letter-spacing: -0.03em;
+}
+.hw-card .lede {
+  margin: 0 0 14px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.hw-keys {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-3);
+  font: 500 13px var(--sans);
+  display: grid;
+  gap: 6px;
+}
+.hw-best {
+  margin: 0 0 14px;
+  color: var(--lime);
+  font: 600 14px var(--mono);
+}
+.hw-over .hw-card--result {
+  left: 50%;
+  translate: -50% 0;
+  animation: rise 0.4s 2.4s ease-out both;
+}
+.hw-over .wasted--hold {
+  position: fixed;
+  animation: wasted-in 0.25s 0.45s ease-out both;
+}
+@keyframes wasted-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.hw-touch {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.hw-touch__side {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+.hw-pad {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--ink);
+  font: 700 24px var(--sans);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hw-pad:active {
+  background: rgba(212, 255, 58, 0.25);
+}
+.hw-pad--small {
+  width: 54px;
+  height: 54px;
+  font-size: 20px;
+}
+/* In this mode the radio chip sits top-right, under the pause button, clear of the cards and touch pads. */
+html[data-highway] .radio-hud__chip {
+  top: 140px;
+  right: 16px;
+  bottom: auto;
+  left: auto;
+}
+@media (max-width: 640px) {
+  .hw-card {
+    left: 16px;
+    bottom: 16px;
+    padding: 20px;
+  }
+}
+
+/* ---------- The stats as an auto-rickshaw fare meter ---------- */
+.meter {
+  position: fixed;
+  left: 16px;
+  top: 112px;
+  width: 232px;
+  padding: 22px 12px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #2b2b30, #17171b 60%, #111114);
+  border: 1px solid #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.6),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+  color: #cfcfd6;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.1em;
+}
+/* corner screws */
+.meter::before,
+.meter::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8a8a92, #3a3a40);
+  box-shadow: inset 0 0 0 1px #000;
+}
+.meter::before {
+  left: 8px;
+}
+.meter::after {
+  right: 8px;
+}
+/* the tin flag, turned down because you're hired */
+.meter__flag {
+  position: absolute;
+  right: 18px;
+  top: -30px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 34px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e53935 50%, #f5f1e6 50%);
+  border: 2px solid #111;
+  color: #111;
+  font: 800 9px / 1 var(--sans);
+  letter-spacing: 0.06em;
+  transform-origin: 50% 100%;
+  rotate: -14deg;
+  box-shadow: 0 3px 0 #111;
+}
+.meter__flag span:first-child {
+  color: #fff;
+}
+.meter__brand {
+  margin: 0 0 6px;
+  display: flex;
+  justify-content: space-between;
+  color: #8e8e98;
+  font-size: 9px;
+}
+.meter__fare {
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #050505;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.9),
+    0 0 0 1px #2a2a2e;
+}
+.meter__rupee {
+  color: #ff3b2f;
+  font: 700 22px / 1 var(--sans);
+  text-shadow: 0 0 8px rgba(255, 59, 47, 0.75);
+}
+.led {
+  position: relative;
+  display: inline-block;
+  font:
+    700 30px / 1 'DSEG7',
+    var(--mono);
+  letter-spacing: 0.02em;
+  color: #ff3b2f;
+  white-space: pre;
+}
+.led__ghost {
+  position: absolute;
+  inset: 0;
+  color: rgba(255, 59, 47, 0.08);
+}
+.led__lit {
+  position: relative;
+  text-shadow:
+    0 0 6px currentColor,
+    0 0 14px color-mix(in srgb, currentColor 50%, transparent);
+}
+.led--amber {
+  color: #ffb300;
+  font-size: 15px;
+}
+.led--amber .led__ghost {
+  color: rgba(255, 179, 0, 0.09);
+}
+.led--green {
+  color: #7dff5a;
+  font-size: 15px;
+}
+.led--green .led__ghost {
+  color: rgba(125, 255, 90, 0.08);
+}
+.meter__rows {
+  margin: 0 0 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.meter__rows > div {
+  display: grid;
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: #060606;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+.meter__rows .meter__wide {
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+.meter__rows .meter__wide dd {
+  text-align: right;
+}
+.meter__rows dt {
+  color: #7d7d88;
+  font-size: 9px;
+}
+.meter__rows dd {
+  margin: 0;
+}
+.meter__foot {
+  display: grid;
+  gap: 6px;
+}
+.meter__lives,
+.meter__boost {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.meter__tag {
+  width: 46px;
+  color: #7d7d88;
+  font-size: 9px;
+}
+.meter__lives i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #1c2a18;
+  box-shadow: inset 0 0 0 1px #000;
+}
+.meter__lives i.is-on {
+  background: radial-gradient(circle at 40% 35%, #c8ff9e, #39d12a 60%);
+  box-shadow: 0 0 8px rgba(80, 230, 60, 0.8);
+}
+.meter__boost i {
+  flex: 1;
+  height: 10px;
+  border-radius: 2px;
+  background: #241c06;
+}
+.meter__boost i.is-on {
+  background: #ffb300;
+  box-shadow: 0 0 6px rgba(255, 179, 0, 0.7);
+}
+.meter__boost.is-on i.is-on {
+  background: #fff3c4;
+  box-shadow: 0 0 10px rgba(255, 220, 120, 0.95);
+}
+.meter__combo {
+  margin: 8px 0 0;
+  color: #7dff5a;
+  font: 700 13px var(--mono);
+  text-align: center;
+  text-shadow: 0 0 8px rgba(125, 255, 90, 0.8);
+  animation: meter-blink 0.5s steps(2) infinite;
+}
+@keyframes meter-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+.meter__keys {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.meter__keys span {
+  padding: 4px 0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3a3a42, #222228);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 2px 0 #000;
+  color: #b5b5bf;
+  font-size: 8px;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .meter {
+    top: 108px;
+    left: 10px;
+    width: 176px;
+    padding: 18px 9px 8px;
+  }
+  .led {
+    font-size: 22px;
+  }
+  .led--amber,
+  .led--green {
+    font-size: 12px;
+  }
+  .meter__keys {
+    display: none;
+  }
+}
+
+/* The touch C key: switches between Night Drive and Highway Rush. */
+.mode-pad {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--ink-2);
+  font: 600 8.5px / 1 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.mode-pad kbd {
+  font: 700 17px / 1 var(--sans);
+  color: var(--lime);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.mode-pad span {
+  max-width: 50px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mode-pad:active {
+  background: rgba(212, 255, 58, 0.25);
+}
+.mode-pad--drive {
+  position: fixed;
+  left: 16px;
+  top: 124px;
+  z-index: 25;
+}
+.mode-pad--highway {
+  position: fixed;
+  right: 16px;
+  top: 196px;
+}
+@media (max-width: 400px) {
+  .hw-pad {
+    width: 64px;
+    height: 64px;
+  }
+  .hw-pad--small {
+    width: 50px;
+    height: 50px;
+  }
+}
+html[data-cutscene] .mode-pad {
+  opacity: 0;
+  pointer-events: none;
 }

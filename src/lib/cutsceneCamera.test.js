@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { cutsceneCamera, localToWorld } from './cutsceneCamera.js'
+import { BLEND, cutsceneCamera, localToWorld } from './cutsceneCamera.js'
 import { CUT, HERO_SPOT, SCENES } from '../features/story/cutscenes.js'
 import { CHAPTERS } from '../features/story/chapters.js'
 import { STATIONS } from './layout.js'
@@ -20,7 +20,17 @@ describe('cutscenes', () => {
   it('keeps the timeline in order and inside the duration', () => {
     const marks = [...CUT.shots, CUT.irisOut[0]]
     for (let i = 1; i < marks.length; i++) expect(marks[i]).toBeGreaterThan(marks[i - 1])
-    const beats = [CUT.villainIn[0], CUT.dash[0], CUT.hit, CUT.jump[0], CUT.slash[0], CUT.explode, CUT.cliffLine[0]]
+    const beats = [
+      CUT.villainIn[0],
+      CUT.attack[0],
+      CUT.special[0],
+      CUT.specialHit,
+      CUT.charge[0],
+      CUT.strike[0],
+      CUT.explode,
+      CUT.outro,
+      CUT.freeze,
+    ]
     for (let i = 1; i < beats.length; i++) expect(beats[i]).toBeGreaterThan(beats[i - 1])
     expect(CUT.irisOut[1]).toBeLessThanOrEqual(CUT.duration)
     expect(CUT.villainLine[1]).toBeLessThanOrEqual(CUT.cliffLine[0])
@@ -34,7 +44,7 @@ describe('cutscenes', () => {
     }
   })
 
-  it('cuts through all six shots and never puts the camera underground or far from its stop', () => {
+  it('cuts through all eight shots and never puts the camera underground or far from its stop', () => {
     const pos = new THREE.Vector3()
     const look = new THREE.Vector3()
     for (const s of STATIONS) {
@@ -44,9 +54,25 @@ describe('cutscenes', () => {
         seen.add(cutsceneCamera(s, SCENES[s.id], t, pos, look, next))
         expect(pos.y, s.id).toBeGreaterThan(0.5)
         expect(Math.hypot(pos.x - s.position.x, pos.z - s.position.z), s.id).toBeLessThan(30)
-        expect(pos.distanceTo(look), s.id).toBeGreaterThan(0.9)
+        if (t >= CUT.charge[0] + BLEND && t < CUT.charge[1]) expect(pos.distanceTo(look), s.id).toBeLessThan(3.6) // close-up
+        expect(pos.distanceTo(look), s.id).toBeGreaterThan(0.8)
       }
-      expect([...seen]).toEqual([0, 1, 2, 3, 4, 5])
+      expect([...seen]).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    }
+  })
+
+  it('glides between shots: no frame-to-frame jumps at 60 fps', () => {
+    const pos = new THREE.Vector3()
+    const look = new THREE.Vector3()
+    const prev = new THREE.Vector3()
+    for (const s of STATIONS) {
+      const next = STATIONS[(s.index + 1) % STATIONS.length]
+      cutsceneCamera(s, SCENES[s.id], 0, prev, look, next)
+      for (let t = 1 / 60; t <= CUT.duration; t += 1 / 60) {
+        cutsceneCamera(s, SCENES[s.id], t, pos, look, next)
+        expect(pos.distanceTo(prev), `${s.id} t=${t.toFixed(2)}`).toBeLessThan(0.75)
+        prev.copy(pos)
+      }
     }
   })
 })

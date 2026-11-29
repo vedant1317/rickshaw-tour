@@ -17,7 +17,7 @@ export default function Intro() {
     setSound(sound)
     action()
   }
-  const { startTour, startRoam, toggleList } = useStore.getState()
+  const { startTour, startRoam, startHighway, toggleList } = useStore.getState()
 
   return (
     <section className="intro card" aria-labelledby="intro-title">
@@ -38,6 +38,9 @@ export default function Intro() {
         <button type="button" className="btn" disabled={!ready} onClick={begin(startRoam)}>
           Free drive
         </button>
+        <button type="button" className="btn" disabled={!ready} onClick={begin(startHighway)}>
+          Highway Rush
+        </button>
         <button type="button" className="btn btn--ghost" onClick={() => toggleList(true)}>
           Read it as a list
         </button>
@@ -49,8 +52,8 @@ export default function Intro() {
           <kbd>W</kbd>
           <kbd>A</kbd>
           <kbd>S</kbd>
-          <kbd>D</kbd> drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> open a stop · <kbd>H</kbd> horn · or click the
-          ground to drive there.
+          <kbd>D</kbd> drive · <kbd>Shift</kbd> boost · <kbd>E</kbd> open a stop · <kbd>Space</kbd> horn · <kbd>C</kbd>{' '}
+          Highway Rush · or click the ground to drive there.
         </p>
       )}
     </section>

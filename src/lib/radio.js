@@ -55,6 +55,28 @@ export const RADIO_STATIONS = [
   },
 ]
 
+/** Real songs, streamed from YouTube through a hidden player (see youtubeRadio.js). */
+export const YOUTUBE_STATIONS = [
+  {
+    id: 'truckwala',
+    name: 'Truck Wala Radio',
+    short: 'TW',
+    genre: 'Highway hits · live from YouTube',
+    colors: ['#e94e5b', '#f2c230'],
+    kind: 'youtube',
+    playlist: 'PLgObA3pAqvOh87Z03QG8Z4xE-uqlAWSBy',
+  },
+  {
+    id: 'saloon',
+    name: 'Deluxe Saloon 90s',
+    short: 'DS',
+    genre: '90s barber-shop hits · live from YouTube',
+    colors: ['#c8262c', '#efe3cf'],
+    kind: 'youtube',
+    videos: ['Ih6LzQXTTD8', 'Rlw9eKOhNaA', 'Tl2RpqJRboo', 'oNJ8VToRlno'],
+  },
+]
+
 export const MIXTAPE = {
   id: 'mixtape',
   name: 'Your Mixtape',
@@ -462,6 +484,20 @@ const SONGS = {
       acid(ctx, bus, t, ACID[s] + 12, s % 4 === 2 ? sweep * 1.6 : sweep, 0.12)
     },
   },
+}
+
+let paused = false
+let resumeFile = false
+/** Silences the synth/mixtape radio while a cutscene plays, and brings it back afterwards. */
+export function pauseRadio(on) {
+  if (on === paused) return
+  paused = on
+  if (master) master.gain.setTargetAtTime(on ? 0 : 1, master.context.currentTime, on ? 0.12 : 0.4)
+  if (!audioEl) return
+  if (on) {
+    resumeFile = !audioEl.paused
+    audioEl.pause()
+  } else if (resumeFile) audioEl.play().catch(() => {})
 }
 
 // ---------- transport ----------

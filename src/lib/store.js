@@ -2,7 +2,7 @@
 // Per-frame values (position, speed, held keys) live in runtime.js instead so they never trigger renders.
 import { create } from 'zustand'
 import { CHAPTERS, chapterIndex } from '../features/story/chapters.js'
-import { RADIO_STATIONS } from './radio.js'
+import { RADIO_STATIONS, YOUTUBE_STATIONS } from './radio.js'
 
 const N = CHAPTERS.length
 const QUALITY_KEY = 'vw-night-drive-quality'
@@ -25,7 +25,7 @@ function readQuality() {
 
 export const useStore = create((set, get) => ({
   ready: false,
-  phase: 'intro', // 'intro' | 'play'
+  phase: 'intro', // 'intro' | 'play' | 'highway' (the endless driving mode)
   mode: 'tour', // 'tour' (story, drives itself) | 'roam' (free drive)
   tourIndex: 0,
   arrivedIndex: -1,
@@ -38,7 +38,8 @@ export const useStore = create((set, get) => ({
   // Rickshaw radio (lib/radio.js). `wheel` is the GTA-style station wheel; `pick` is its highlighted slot;
   // `tunedAt` changes on every tune so the station-name toast replays.
   radio: { on: false, id: RADIO_STATIONS[0].id, wheel: false, viaKey: false, pick: RADIO_STATIONS[0].id, tunedAt: 0 },
-  radioStations: RADIO_STATIONS,
+  radioStations: [...YOUTUBE_STATIONS, ...RADIO_STATIONS],
+  liveTrack: null, // { title, artist } of the song a YouTube station is playing
   quality: readQuality(), // 'auto' | 'low' | 'medium' | 'high'
   autoTier: 'medium',
 
@@ -46,6 +47,8 @@ export const useStore = create((set, get) => ({
   startTour: () =>
     set({ phase: 'play', mode: 'tour', tourIndex: 0, arrivedIndex: -1, openId: null, cutscene: null, showList: false }),
   startRoam: () => set({ phase: 'play', mode: 'roam', openId: null, cutscene: null, showList: false }),
+  startHighway: () => set({ phase: 'highway', openId: null, cutscene: null, showList: false }),
+  exitHighway: () => set({ phase: 'play', mode: 'roam', openId: null, cutscene: null }),
   goTo: (i) =>
     set({
       phase: 'play',
@@ -107,6 +110,7 @@ export const useStore = create((set, get) => ({
     }),
   commitWheel: () => get().tuneRadio(get().radio.pick),
   setRadioStations: (radioStations) => set({ radioStations }),
+  setLiveTrack: (liveTrack) => set({ liveTrack: liveTrack && { ...liveTrack, at: Date.now() } }),
   setQuality: (quality) => {
     try {
       localStorage.setItem(QUALITY_KEY, quality)

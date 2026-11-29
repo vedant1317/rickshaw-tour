@@ -214,6 +214,7 @@ export default function Villain({ variant, boss = false, stateRef, timeRef, opac
       0,
     )
     group.current.scale.setScalar(scale)
+    group.current.rotation.x = (s.lean ?? 0) * 0.28 // lunges at the hero as it fires
 
     const T = s.explode * 1.3 // seconds since the slash
     const place = (mesh, parts) =>

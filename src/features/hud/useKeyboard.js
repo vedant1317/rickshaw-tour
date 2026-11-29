@@ -2,9 +2,10 @@
 import { useEffect } from 'react'
 import { runtime } from '../../lib/runtime.js'
 import { useStore } from '../../lib/store.js'
-import { horn } from '../../lib/audio.js'
+import { horn, setSound } from '../../lib/audio.js'
+import { skipYouTube } from '../../lib/youtubeRadio.js'
 
-const DRIVE = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'shift'])
+const DRIVE = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'])
 const isTyping = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
 
 export function useKeyboard() {
@@ -35,6 +36,24 @@ export function useKeyboard() {
         else if (s.openId) s.close()
         return
       }
+      // C toggles Highway Rush (the endless mode) from anywhere once the world has loaded.
+      if (k === 'c' && !e.repeat && s.ready) {
+        setSound(s.sound) // a keypress counts as a gesture, so audio may start here
+        runtime.keys.clear()
+        return s.phase === 'highway' ? s.exitHighway() : s.startHighway()
+      }
+      // Highway Rush: the radio keys still work; driving keys are held in runtime.keys (the game reads them;
+      // its own handler does pause, horn and restart).
+      if (s.phase === 'highway') {
+        if (k === 'r') return s.toggleRadio()
+        if ((k === '.' || k === ',') && s.radio.on) return skipYouTube(k === '.' ? 1 : -1)
+        if (k === 'q' && !e.repeat) return s.openWheel(true)
+        if (DRIVE.has(k)) {
+          if (k.startsWith('arrow')) e.preventDefault()
+          runtime.keys.add(k)
+        }
+        return
+      }
       if (s.phase !== 'play' || s.showList) return
       // Let Enter/Space activate whatever button has focus.
       const onButton = e.target instanceof HTMLElement && e.target.closest('button, a')
@@ -43,16 +62,16 @@ export function useKeyboard() {
         if (s.nearId && !s.openId) s.playOrOpen(s.nearId)
         return
       }
-      if (k === 'h') return horn()
-      if (k === 'r') return s.toggleRadio()
-      if (k === 'q' && !e.repeat) return s.openWheel(true) // hold Q, release to tune
-      if (s.mode === 'tour' && (k === 'arrowright' || (k === ' ' && !onButton))) {
+      // Horn: H or Space (Space still presses a focused button)
+      if (k === 'h' || (k === ' ' && !onButton)) {
         e.preventDefault()
-        return s.step(1)
+        return horn()
       }
-      if (s.mode === 'tour' && k === 'arrowleft') return s.step(-1)
-
-      if (DRIVE.has(k) || ((k === 'arrowleft' || k === 'arrowright') && s.mode === 'roam')) {
+      if (k === 'r') return s.toggleRadio()
+      if ((k === '.' || k === ',') && s.radio.on) return skipYouTube(k === '.' ? 1 : -1) // next/previous song
+      if (k === 'q' && !e.repeat) return s.openWheel(true) // hold Q, release to tune
+      // Arrows drive just like WASD (the tour's own buttons step between stops).
+      if (DRIVE.has(k)) {
         if (k.startsWith('arrow')) e.preventDefault()
         if (k !== 'shift') s.roam()
         runtime.keys.add(k)
